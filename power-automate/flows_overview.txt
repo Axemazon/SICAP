@@ -1,0 +1,5 @@
+Incluye blueprint de flujos en Power Automate:
+1. Recepción cuentas FEV
+2. Validación RIPS
+3. NO PBS y Migrantes
+4. Confirmación de Pago

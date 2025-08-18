@@ -1,0 +1,5 @@
+Starter Kit de Power BI:
+- Queries Power Query
+- DAX measures
+- Modelo TMDL
+- Theme JSON
