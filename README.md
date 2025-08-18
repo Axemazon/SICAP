@@ -1,109 +1,128 @@
-SICAP – Sistema de Información para Cuentas en Salud (Prototipo)
-📌 Descripción General
+🧭 Estructura y uso del repositorio
 
-El SICAP es un prototipo de sistema para la Secretaría de Salud del Cauca, diseñado con el fin de mejorar la trazabilidad de las cuentas médicas y su proceso de auditoría, aval, programación presupuestal y pago.
+Repositorio: https://github.com/Axemazon/SICAP
 
-Este entregable incluye la estructura de base de datos, consultas operativas, un kit de Power BI para visualización y ejemplos de integración con Power Automate, permitiendo implementar flujos semiautomatizados de recepción, control y reporte.
+📁 Árbol de carpetas (resumen)
+SICAP/
+├─ sql/
+│  ├─ sicap_schema.sql               # Esquema BD (tablas, vistas, SP, catálogos)
+│  └─ consultas_operativas.sql       # Consultas de control/seguimiento
+├─ data/
+│  ├─ sicap_sample_data.sql          # Datos de prueba (enero–junio 2025)
+│  └─ csv/                           # Equivalente en CSV (prestadores, facturas, glosas, docs, movimientos)
+├─ power-automate/
+│  └─ power_automate_flows_sicap.zip # Blueprints de 4 flujos
+├─ powerbi/
+│  ├─ SICAP_PowerBI_Starter_Kit.zip  # Power Query M, DAX, TMDL, tema
+│  └─ SICAP_PBIP/                    # Proyecto PBIP con CSVs de ejemplo y relación
+├─ docs/
+│  ├─ README_OPERATIVO_SICAP.md      # Paso a paso de implementación
+│  ├─ PASO_A_PASO_GITHUB.md          # Guía para manejo del repo
+│  └─ Acta_Entrega_SICAP.md          # Plantilla de acta
+└─ README.md                         # Descripción general del proyecto
 
-📂 Estructura del Proyecto
-SICAP_Entrega_Completa/
-│
-├── sql/
-│   ├── sicap_schema.sql              # Esquema completo: tablas, vistas, SP, catálogos
-│   └── consultas_operativas.sql      # Consultas listas para gestión y reportes
-│
-├── data/
-│   ├── sicap_sample_data.sql         # Datos de prueba (enero–junio 2025)
-│   └── csv/                          # Datos en formato CSV para pruebas y carga inicial
-│
-├── power-automate/
-│   ├── power_automate_flows_sicap.zip # Flujos de ejemplo listos para importar
-│   └── README_FLOWS.md                # Guía de uso en Power Automate
-│
-├── powerbi/
-│   ├── SICAP_PowerBI_Starter_Kit.zip  # Consultas M, medidas DAX y tema de visualización
-│   └── SICAP_PBIP/                    # Proyecto Power BI (PBIP) con datos simulados
-│
-├── docs/
-│   ├── README_OPERATIVO_SICAP.md      # Este documento
-│   ├── PASO_A_PASO_GITHUB.md          # Guía para cargar a GitHub
-│   └── Acta_Entrega_SICAP.md          # Acta de entrega lista para diligenciar
-│
-└── repo/
-    └── sicap-repo.zip                 # Carpeta empaquetada lista para subir a GitHub
+✅ Prerrequisitos
 
-⚙️ Instalación y Uso
-1. Base de Datos (SQL Server)
+SQL Server (on-prem o Azure SQL) con acceso desde Power BI/Power Automate.
 
-Crear una base de datos SICAP.
+Power Automate con conectores: SharePoint, SQL, Outlook.
 
-Ejecutar sql/sicap_schema.sql → crea tablas, vistas y catálogos.
+Power BI Desktop (2023 o superior).
 
-Ejecutar data/sicap_sample_data.sql → carga datos de prueba.
+SharePoint Online (biblioteca documental para radicación/soportes).
 
-(Opcional) Usar los CSV de /data/csv para integraciones externas.
+⚙️ Puesta en marcha (10–15 min)
+1) Base de datos
 
-2. Consultas Operativas
+Abrir SSMS.
 
-Archivo: sql/consultas_operativas.sql
-Incluye ejemplos de:
+Ejecutar sql/sicap_schema.sql (crea esquema sicap, tablas, vistas, sp_cambiar_estado).
 
-Facturas por estado (pendiente, glosada, pagada).
+(Opcional) Cargar de prueba: data/sicap_sample_data.sql.
 
-Valor total de cuentas radicadas.
+Verificación rápida:
 
-Envejecimiento de cartera.
+SELECT COUNT(*) cuentas FROM sicap.fact_cuenta_medica;
+SELECT TOP 5 * FROM sicap.v_cuenta_estado_actual;
 
-Resumen de cuentas por prestador.
-
-3. Power Automate
+2) Flujos (Power Automate)
 
 Importar power-automate/power_automate_flows_sicap.zip.
 
-Ajustar conectores (SharePoint, Outlook, SQL).
+Configurar conexiones:
+
+SQL_SERVER_NAME, DATABASE_NAME
+
+Sitio y biblioteca SharePoint (ej. SICAP/10_Recepción_Cuentas)
+
+Outlook para notificaciones
 
 Flujos incluidos:
 
-Recepción de facturas electrónicas.
+A Recepción FEV (radicación → estado Recibida)
 
-Validación de RIPS.
+B Validación RIPS (glosa o En Auditoría)
 
-Control de NO PBS.
+C NO PBS (verificación MIPRES → Aceptada/Con Glosa)
 
-Programación presupuestal y notificación de pagos.
+D Presupuesto y Pago (CDP→RP→OB→OP/CE + correo a prestador)
 
-4. Power BI
+Sustituye los placeholders en las acciones SQL/SharePoint por tus valores reales.
 
-Dos opciones:
+3) Reportería (Power BI)
 
-Starter Kit: importa SICAP_PowerBI_Starter_Kit.zip en un nuevo .pbix.
+Opción A – Starter Kit
 
-PBIP: abre powerbi/SICAP_PBIP/SICAP.pbip, refresca datos y guarda como .pbix.
+Descomprimir powerbi/SICAP_PowerBI_Starter_Kit.zip.
 
-Incluye medidas DAX listas:
+Conectar consultas M a tu servidor/BD, pegar medidas DAX y aplicar el tema.
 
-Saldo pendiente.
+Opción B – PBIP con datos simulados
 
-Cartera por prestador.
+Abrir powerbi/SICAP_PBIP/SICAP.pbip en Power BI Desktop.
 
-Tiempos de trámite.
+Refrescar (carga CSV locales incluidos).
 
-% de cuentas glosadas.
+Crear 3 visuales básicos:
 
-5. Documentación
+Tarjeta → Valor Total
 
-README_OPERATIVO_SICAP.md: guía de implementación (este documento).
+Matriz → Prestadores[Nombre] × SUM(Cuentas[Valor])
 
-PASO_A_PASO_GITHUB.md: subir el repo a GitHub (web o Git).
+Barras → Cuentas[Estado] × SUM(Cuentas[Valor])
 
-Acta_Entrega_SICAP.md: plantilla de acta de entrega.
+Guardar como .pbix o exportar .pbit.
 
-🌍 Impacto esperado
+Luego, apuntar las consultas a tu SQL (reemplazar CSV por tablas sicap.*).
 
-Reducción de errores en la trazabilidad de cuentas.
+🔐 Permisos y seguridad
 
-Mayor transparencia en la auditoría.
+SQL: mínimo privilegio (BI solo SELECT; flujos INSERT/UPDATE).
 
-Agilidad en la comunicación con prestadores.
+SharePoint: carpetas por rol (Recepción, Auditoría, Presupuesto).
 
-Base para escalar hacia automatización con DLTs y agentes de IA en fases futuras.
+Power BI: acceso de solo lectura para áreas operativas.
+
+GitHub: repo privado; no subir credenciales ni datos reales.
+
+🛠️ Operación diaria (resumen)
+
+Recepción carga FEV/soportes en 10_Recepción_Cuentas.
+
+Flujos actualizan estado (glosas, auditoría, aceptaciones).
+
+Presupuesto/Contabilidad registra CDP→RP→OB→OP/CE.
+
+Notificación a prestadores.
+
+Seguimiento en tablero (envejecimiento, glosas, ejecución).
+
+📦 Entregables clave en este repo
+
+Esquema BD y consultas operativas.
+
+Blueprints de flujos de proceso.
+
+Modelo y tema de Power BI + proyecto PBIP con datos simulados.
+
+Documentación operativa y acta de entrega.
